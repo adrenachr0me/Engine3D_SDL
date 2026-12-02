@@ -1,0 +1,20 @@
+# Build directories
+cmake-build-*/
+build/
+out/
+
+# IDE & editor files
+.idea/
+.vs/
+.vscode/
+.cache/
+CMakeUserPresets.json
+
+# Compiled artifacts
+*.exe
+*.dll
+*.pdb
+*.obj
+*.lib
+*.exp
+*.ilk
