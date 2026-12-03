@@ -77,7 +77,7 @@ void Renderer::Draw (const Mesh& mesh) const{
         glEnableClientState(GL_COLOR_ARRAY);
         glColorPointer(3, GL_FLOAT, 0, mesh.GetColors().data());
     }
-    else {glColor4f(1.0f, 1.0f, 1.0f, 1.0f);};
+    else {glColor4f(1.0f, 1.0f, 1.0f, 1.0f);}
     if (mesh.HasIndices()) {
         glDrawElements(mode, static_cast<GLsizei>(mesh.GetIndices().size()), GL_UNSIGNED_SHORT, mesh.GetIndices().data());
     }
@@ -91,4 +91,11 @@ void Renderer::Draw (const Mesh& mesh) const{
     if (mesh.HasColors()) {
         glDisableClientState(GL_COLOR_ARRAY);
     }
+}
+void Renderer::SetModelMatrix(const glm::mat4& model) const{
+    if (!initialized) {
+        return;
+    }
+    glMatrixMode(GL_MODELVIEW);
+    glLoadMatrixf(glm::value_ptr(model));
 }

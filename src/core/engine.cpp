@@ -1,6 +1,6 @@
 #include "core/engine.h"
 #include <glm/gtc/matrix_transform.hpp>
-
+#include "graphics/primitive.h"
 
 Engine::~Engine() {
     Shutdown();
@@ -137,6 +137,8 @@ void Engine::Run() {
         return;
     }
     isRunning = true;
+    Mesh cube = Primitives::CreateCube(1.0f);
+    float angle = 1.0f;
     while (isRunning) {
         timer.Tick();
         ProcessEvents();
@@ -150,6 +152,12 @@ void Engine::Run() {
             ToggleProjection();
         }
         renderer.Clear();
+        angle += static_cast<float>(timer.GetDT());
+        glm::mat4 model(1.0f);
+        glm::mat4 transferedModel = glm::translate(model, glm::vec3(0.0f,0.0f, -4.0f));
+        glm::mat4 rotatedModel = glm::rotate(transferedModel, angle, glm::vec3(1.0f,1.0f,0.0f));
+        renderer.SetModelMatrix(rotatedModel);
+        renderer.Draw(cube);
         SDL_GL_SwapWindow(window);
         input.EndFrame();
         if (!config.vsync) timer.LimitFPS();

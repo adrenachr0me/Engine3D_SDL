@@ -16,6 +16,7 @@ public:
     void SetViewport(int width, int height) const;
     void SetProjection(const glm::mat4& projection) const;
     void Draw (const Mesh&) const;
+    void SetModelMatrix(const glm::mat4& model) const;
 private:
     bool initialized = false;
 };

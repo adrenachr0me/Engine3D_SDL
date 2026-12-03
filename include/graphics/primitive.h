@@ -4,5 +4,15 @@
 
 #ifndef ENGINE3D_SDL__PRIMITIVE_H
 #define ENGINE3D_SDL__PRIMITIVE_H
-
+#include "graphics/mesh.h"
+namespace Primitives {
+    Mesh Create(PrimitiveType type,
+    std::vector<glm::vec3> positions,
+    std::vector<glm::vec3> colors = {},
+    std::vector<glm::vec3> normals = {},
+    std::vector<uint16_t> indices = {});
+    Mesh CreateTriangle(float size = 1.0f);
+    Mesh CreateQuad(float w = 1.0f, float h = 1.0f);
+    Mesh CreateCube(float size = 1.0f);
+}
 #endif //ENGINE3D_SDL__PRIMITIVE_H
