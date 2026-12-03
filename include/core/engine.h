@@ -32,6 +32,7 @@ struct EngineConfig {
     ProjectionType projectionType = ProjectionType::Perspective;
 };
 class Engine {
+private:
     SDL_Window* window = nullptr;
     SDL_GLContext glContext = nullptr;
     bool sdlInitialized = false;
@@ -42,7 +43,23 @@ class Engine {
     glm::mat4 projectionMatrix{1.0f};
     Timer timer;
     Input input;
-
+    void ProcessEvents();
+    void UpdateViewportAndProjection();
+    void ApplyProjection();
+public:
+    Engine() = default;
+    Engine(const Engine&) = delete;
+    Engine& operator=(const Engine&) = delete;
+    bool Init(const EngineConfig& = {});
+    void Run();
+    void Shutdown();
+    void SetProjectionType(ProjectionType type);
+    void ToggleProjection();
+    void SetFullscreen(bool mode);
+    int GetWidth() const;
+    int GetHeight() const;
+    void SetClearColor(const Color& color);
+    ~Engine();
 
 
 };
