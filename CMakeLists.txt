@@ -34,6 +34,13 @@ add_executable(${PROJECT_NAME}
         src/core/engine.cpp
         src/core/timer.cpp
         src/system/input.cpp
+        include/graphics/color.h
+        include/graphics/renderer.h
+        include/graphics/mesh.h
+        src/graphics/renderer.cpp
+        src/graphics/mesh.cpp
+        src/graphics/primitive.cpp
+        include/graphics/primitive.h
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE

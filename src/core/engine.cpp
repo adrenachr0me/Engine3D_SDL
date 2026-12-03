@@ -1,7 +1,5 @@
-#include "glad/glad.h"
 #include "core/engine.h"
 #include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtc/type_ptr.hpp>
 
 
 Engine::~Engine() {
@@ -53,7 +51,7 @@ bool Engine::Init(const EngineConfig& cfg) {
         Shutdown();
         return false;
     }
-    if (!gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress)) {
+    if (!renderer.Init()) {
         Shutdown();
         return false;
     }
@@ -67,10 +65,8 @@ bool Engine::Init(const EngineConfig& cfg) {
     }
 
     timer.SetTargetFPS(config.targetFPS);
-    glEnable(GL_DEPTH_TEST);
     SetClearColor(config.clearColor);
     UpdateViewportAndProjection();
-    ApplyProjection();
     return true;
 }
 
@@ -82,16 +78,13 @@ int Engine::GetHeight() const{
 }
 void Engine::SetClearColor(const Color& color) {
     config.clearColor = color;
-    if (glContext != nullptr) {
-        glClearColor(color.r, color.g, color.b, color.a);
-    }
+    renderer.SetClearColor(color);
 }
 void Engine::SetFullscreen(bool mode) {
-        if (window != nullptr) {
-            SDL_SetWindowFullscreen(window, mode);
-            config.fullscreen = mode;
-        }
-
+    if (window != nullptr && SDL_SetWindowFullscreen(window, mode)) {
+        config.fullscreen = mode;
+        UpdateViewportAndProjection();
+    }
 }
 void Engine::UpdateViewportAndProjection() {
     if (!window) {
@@ -101,7 +94,7 @@ void Engine::UpdateViewportAndProjection() {
     if (pixelWidth <= 0 || pixelHeight <= 0) {
         return;
     }
-    glViewport(0,0, pixelWidth, pixelHeight);
+    renderer.SetViewport(pixelWidth, pixelHeight);
     float aspect = static_cast<float>(pixelWidth) / static_cast<float>(pixelHeight);
     if (config.projectionType == ProjectionType::Perspective) {
         projectionMatrix = glm::perspective(glm::radians(config.fovDeg), aspect, config.nearPlane, config.farPlane);
@@ -110,12 +103,7 @@ void Engine::UpdateViewportAndProjection() {
         float halfW = config.orthoHalfHeight * aspect;
         projectionMatrix = glm::ortho(-halfW, halfW, -config.orthoHalfHeight, config.orthoHalfHeight, config.nearPlane, config.farPlane);
     }
-}
-void Engine::ApplyProjection() {
-    glMatrixMode(GL_PROJECTION);
-    glLoadMatrixf(glm::value_ptr(projectionMatrix));
-    glMatrixMode(GL_MODELVIEW);
-    glLoadIdentity();
+    renderer.SetProjection(projectionMatrix);
 }
 void Engine::ProcessEvents() {
     SDL_Event event;
@@ -125,22 +113,24 @@ void Engine::ProcessEvents() {
         }
         else if (event.type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED) {
             UpdateViewportAndProjection();
-            ApplyProjection();
         }
         input.HandleEvent(event);
     }
 }
 void Engine::SetProjectionType(ProjectionType type) {
-        config.projectionType = type;
-        UpdateViewportAndProjection();
-        ApplyProjection();
+    if (config.projectionType == type) {
+        return;
+    }
+    config.projectionType = type;
+    UpdateViewportAndProjection();
 }
 void Engine::ToggleProjection() {
     if (config.projectionType == ProjectionType::Perspective) {
         SetProjectionType(ProjectionType::Orthographic);
     }
-    else {SetProjectionType(ProjectionType::Perspective);};
-
+    else {
+        SetProjectionType(ProjectionType::Perspective);
+    }
 }
 void Engine::Run() {
     if (!window || !glContext){
@@ -159,13 +149,14 @@ void Engine::Run() {
         if (input.IsKeyPressed(SDL_SCANCODE_P)) {
             ToggleProjection();
         }
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        renderer.Clear();
         SDL_GL_SwapWindow(window);
         input.EndFrame();
         if (!config.vsync) timer.LimitFPS();
     }
 }
 void Engine::Shutdown() {
+    renderer.Shutdown();
     if (glContext) {
         SDL_GL_DestroyContext(glContext);
         glContext = nullptr;

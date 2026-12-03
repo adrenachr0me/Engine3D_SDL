@@ -6,16 +6,13 @@
 #define ENGINE3D_SDL__ENGINE_H
 #include <string>
 
-#include "SDL3/SDL.h"
-#include "timer.h"
-#include "glm/glm.hpp"
+#include <SDL3/SDL.h>
+#include <glm/glm.hpp>
+#include "core/timer.h"
+#include "graphics/color.h"
+#include "graphics/renderer.h"
 #include "system/input.h"
-struct Color {
-    float r = 0.0f;
-    float g = 0.0f;
-    float b = 0.0f;
-    float a = 0.0f;
-};
+
 enum class ProjectionType {Perspective, Orthographic};
 struct EngineConfig {
     std::string title = "3d engine";
@@ -26,7 +23,7 @@ struct EngineConfig {
     int targetFPS = 60;
     float fovDeg = 60.0f;
     float orthoHalfHeight = 4.0f;
-    Color clearColor{1.0f, 0.0f, 0.0f, 0.0f};
+    Color clearColor{0.1f, 0.1f, 0.15f, 1.0f};
     float nearPlane = 0.1f;
     float farPlane = 100.0f;
     ProjectionType projectionType = ProjectionType::Perspective;
@@ -43,9 +40,9 @@ private:
     glm::mat4 projectionMatrix{1.0f};
     Timer timer;
     Input input;
+    Renderer renderer;
     void ProcessEvents();
     void UpdateViewportAndProjection();
-    void ApplyProjection();
 public:
     Engine() = default;
     Engine(const Engine&) = delete;
