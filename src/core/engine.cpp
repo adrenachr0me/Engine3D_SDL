@@ -137,11 +137,26 @@ void Engine::Run() {
         return;
     }
     isRunning = true;
-    Mesh cube = Primitives::CreateCube(1.0f);
-    float angle = 1.0f;
+    Mesh cubeMesh = Primitives::CreateCube(1.0f);
+    Mesh floorMesh = Primitives::CreateCube(1.0f);
+
+    auto* player = scene.EmplaceObject<Player>(input, observer, glm::vec3{0.0f, 0.0f, 4.0f});
+
+    auto* floor = scene.EmplaceObject<MeshObject>(&floorMesh);
+    floor->SetPosition({0.0f, -1.5f, 0.0f});
+    floor->SetScale({200.0f, 0.2f, 200.0f});
+
+    auto* centerCube = scene.EmplaceObject<AnimatedMeshObject>(&cubeMesh, glm::vec3{0.0f, 60.0f, 0.0f});
+    centerCube->SetPosition({0.0f, 0.0f, -3.0f});
+
+    auto* leftCube = scene.EmplaceObject<AnimatedMeshObject>(&cubeMesh, glm::vec3{45.0f, 0.0f, 30.0f});
+    leftCube->SetPosition({-2.5f, 0.5f, -5.0f});
+    leftCube->SetScale({1.5f, 1.5f, 1.5f});
+    SDL_SetWindowRelativeMouseMode(window, true);
     while (isRunning) {
-        timer.Tick();
         ProcessEvents();
+        timer.Tick();
+
         if (input.IsKeyPressed(SDL_SCANCODE_ESCAPE)) {
             isRunning = false;
         }
@@ -151,17 +166,21 @@ void Engine::Run() {
         if (input.IsKeyPressed(SDL_SCANCODE_P)) {
             ToggleProjection();
         }
+        float dt = static_cast<float>(timer.GetDT());
+        scene.Update(dt);
+        if (player->GetPosition().y <= floor->GetPosition().y) {
+            glm::vec3 defPos = player->GetPosition();
+            defPos.y = floor->GetPosition().y + 0.1f;
+            player->SetPosition(defPos);
+        }
         renderer.Clear();
-        angle += static_cast<float>(timer.GetDT());
-        glm::mat4 model(1.0f);
-        glm::mat4 transferedModel = glm::translate(model, glm::vec3(0.0f,0.0f, -4.0f));
-        glm::mat4 rotatedModel = glm::rotate(transferedModel, angle, glm::vec3(1.0f,1.0f,0.0f));
-        renderer.SetModelMatrix(rotatedModel);
-        renderer.Draw(cube);
+        renderer.SetViewMatrix(observer.GetViewMatrix());
+        scene.Draw(renderer);
         SDL_GL_SwapWindow(window);
         input.EndFrame();
         if (!config.vsync) timer.LimitFPS();
     }
+    scene.Clear();
 }
 void Engine::Shutdown() {
     renderer.Shutdown();

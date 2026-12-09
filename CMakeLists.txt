@@ -41,6 +41,13 @@ add_executable(${PROJECT_NAME}
         src/graphics/mesh.cpp
         src/graphics/primitive.cpp
         include/graphics/primitive.h
+        src/graphics/observer.cpp
+        include/graphics/observer.h
+        include/scene/object_hierarchy.h
+        src/scene/player.cpp
+        include/scene/player.h
+        src/scene/scene.cpp
+        include/scene/scene.h
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE

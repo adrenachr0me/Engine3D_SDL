@@ -12,7 +12,9 @@
 #include "graphics/color.h"
 #include "graphics/renderer.h"
 #include "system/input.h"
-
+#include "graphics/observer.h"
+#include "scene/player.h"
+#include "scene/scene.h"
 enum class ProjectionType {Perspective, Orthographic};
 struct EngineConfig {
     std::string title = "3d engine";
@@ -40,6 +42,9 @@ private:
     glm::mat4 projectionMatrix{1.0f};
     Timer timer;
     Input input;
+    Observer observer;
+    Scene scene;
+    Player player{input, observer};
     Renderer renderer;
     void ProcessEvents();
     void UpdateViewportAndProjection();

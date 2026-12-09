@@ -92,10 +92,15 @@ void Renderer::Draw (const Mesh& mesh) const{
         glDisableClientState(GL_COLOR_ARRAY);
     }
 }
+void Renderer::SetViewMatrix(const glm::mat4& view){
+    viewMatrix = view;
+}
+
 void Renderer::SetModelMatrix(const glm::mat4& model) const{
     if (!initialized) {
         return;
     }
+    glm::mat4 modelView = viewMatrix * model;
     glMatrixMode(GL_MODELVIEW);
-    glLoadMatrixf(glm::value_ptr(model));
+    glLoadMatrixf(glm::value_ptr(modelView));
 }

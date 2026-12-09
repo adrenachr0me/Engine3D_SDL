@@ -17,8 +17,10 @@ public:
     void SetProjection(const glm::mat4& projection) const;
     void Draw (const Mesh&) const;
     void SetModelMatrix(const glm::mat4& model) const;
+    void SetViewMatrix(const glm::mat4& view) ;
 private:
     bool initialized = false;
+    glm::mat4 viewMatrix{1.0};
 };
 
 #endif // ENGINE3D_SDL_RENDERER_H
