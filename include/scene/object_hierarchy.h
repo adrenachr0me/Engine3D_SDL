@@ -58,7 +58,7 @@ public:
 class MeshObject : public TransformableObject, public DrawableObject {
 private:
     const Mesh* mesh{nullptr};
-
+    Material mat;
 public:
     explicit MeshObject(const Mesh* meshPtr) : mesh(meshPtr) {}
 
@@ -67,6 +67,7 @@ public:
     void Draw(Renderer& renderer) override {
         if (!mesh) return;
         renderer.SetModelMatrix(GetModelMatrix());
+        renderer.SetMaterial(mat);
         renderer.Draw(*mesh);
     }
 };

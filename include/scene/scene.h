@@ -12,8 +12,11 @@ private:
     std::vector<std::unique_ptr<GameObject>> objects;
     std::vector<UpdatableObject*> updatables;
     std::vector<DrawableObject*> drawables;
-
+    std::vector<Light> lights;
 public:
+    Scene() {
+        lights.reserve(8);
+    }
     template <typename T, typename... Args>
     T* EmplaceObject(Args&&... args) {
         static_assert(std::is_base_of_v<GameObject, T>, "T must inherit from GameObject");
@@ -46,6 +49,12 @@ public:
         updatables.clear();
         drawables.clear();
         objects.clear();
+    }
+    Light& AddLight(const Light& light = {}) {
+        return lights.emplace_back(light);
+    }
+    std::vector<Light> GetLights() {
+        return lights;
     }
 };
 #endif //ENGINE3D_SDL__SCENE_H

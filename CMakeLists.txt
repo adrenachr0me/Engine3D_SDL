@@ -48,6 +48,10 @@ add_executable(${PROJECT_NAME}
         include/scene/player.h
         src/scene/scene.cpp
         include/scene/scene.h
+        src/graphics/light.cpp
+        include/graphics/light.h
+        src/graphics/material.cpp
+        include/graphics/material.h
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE

@@ -63,7 +63,7 @@ bool Engine::Init(const EngineConfig& cfg) {
     else {
         SDL_GL_SetSwapInterval(0);
     }
-
+    renderer.SetLightningEnabled(true);
     timer.SetTargetFPS(config.targetFPS);
     SetClearColor(config.clearColor);
     UpdateViewportAndProjection();
@@ -137,9 +137,15 @@ void Engine::Run() {
         return;
     }
     isRunning = true;
+    Light& flashlight = scene.AddLight();
+    flashlight.type = LightType::Spot;
+    flashlight.spotCutoff = 25.0f;
+    Light& sun = scene.AddLight();
+    sun.type = LightType::Directional;
+    sun.position = glm::vec3{0.0f, 20.0f, 0.0f};
     Mesh cubeMesh = Primitives::CreateCube(1.0f);
     Mesh floorMesh = Primitives::CreateCube(1.0f);
-
+    Mesh triangle = Primitives::CreateTriangle(3.0f);
     auto* player = scene.EmplaceObject<Player>(input, observer, glm::vec3{0.0f, 0.0f, 4.0f});
 
     auto* floor = scene.EmplaceObject<MeshObject>(&floorMesh);
@@ -148,7 +154,8 @@ void Engine::Run() {
 
     auto* centerCube = scene.EmplaceObject<AnimatedMeshObject>(&cubeMesh, glm::vec3{0.0f, 60.0f, 0.0f});
     centerCube->SetPosition({0.0f, 0.0f, -3.0f});
-
+    auto* trinity = scene.EmplaceObject<MeshObject>(&triangle);
+    trinity->SetPosition({-5.0f, 2.0f, -4.0f});
     auto* leftCube = scene.EmplaceObject<AnimatedMeshObject>(&cubeMesh, glm::vec3{45.0f, 0.0f, 30.0f});
     leftCube->SetPosition({-2.5f, 0.5f, -5.0f});
     leftCube->SetScale({1.5f, 1.5f, 1.5f});
@@ -175,6 +182,9 @@ void Engine::Run() {
         }
         renderer.Clear();
         renderer.SetViewMatrix(observer.GetViewMatrix());
+        flashlight.position = observer.GetPosition();
+        flashlight.spotDirection = observer.GetFront();
+        renderer.ApplyLights(scene.GetLights());
         scene.Draw(renderer);
         SDL_GL_SwapWindow(window);
         input.EndFrame();

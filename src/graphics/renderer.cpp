@@ -10,6 +10,8 @@ bool Renderer::Init() {
     }
 
     glEnable(GL_DEPTH_TEST);
+    glEnable(GL_COLOR_MATERIAL);
+    glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
     initialized = true;
     return true;
 }
@@ -31,6 +33,80 @@ void Renderer::Clear() const {
     }
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
+void Renderer::SetLightningEnabled(bool enabled) const {
+    if (!initialized) {
+        return;
+    }
+    if (enabled) {
+        glEnable(GL_LIGHTING);
+        glEnable(GL_NORMALIZE);
+    }
+    else {
+        glDisable(GL_LIGHTING);
+    }
+}
+void Renderer::SetShadingMode(ShadingMode mode) {
+    if (!initialized) {
+        return;
+    }
+    glShadeModel(mode == ShadingMode::Flat ? GL_FLAT : GL_SMOOTH);
+}
+void Renderer::SetMaterial(const Material &mat) {
+    if (!initialized) {
+        return;
+    }
+    glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, glm::value_ptr(mat.ambient));
+    glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, glm::value_ptr(mat.diffuse));
+    glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, glm::value_ptr(mat.specular));
+    glMateriali(GL_FRONT_AND_BACK, GL_SHININESS, glm::clamp(mat.shininess, 1, 128));
+}
+
+void Renderer::ApplyLights(const std::vector<Light> &lights) {
+    if (!initialized) {
+        return;
+    }
+    for (size_t i = 0; i < std::min<size_t>(lights.size(), 8); i++) {
+        const Light& light = lights[i];
+        GLenum lightId = static_cast<GLenum>(GL_LIGHT0 + i);
+        if (!light.enabled) {
+            glDisable(lightId);
+            continue;
+        }
+        else {
+            glEnable(lightId);
+            glLightfv(lightId, GL_AMBIENT, glm::value_ptr(light.ambient));
+            glLightfv(lightId, GL_DIFFUSE, glm::value_ptr(light.diffuse));
+            glLightfv(lightId, GL_SPECULAR, glm::value_ptr(light.specular));
+            float w = (light.type == LightType::Directional) ? 0.0f : 1.0f;
+            glm::vec4 pos(light.position, w);
+            glLightfv(lightId, GL_POSITION, glm::value_ptr(pos));
+
+            if (light.type == LightType::Directional) {
+                glLightf(lightId, GL_CONSTANT_ATTENUATION, 1.0f);
+                glLightf(lightId, GL_LINEAR_ATTENUATION, 0.0f);
+                glLightf(lightId, GL_QUADRATIC_ATTENUATION, 0.0f);
+                glLightf(lightId, GL_SPOT_CUTOFF, 180.0f);
+            } else {
+                glLightf(lightId, GL_CONSTANT_ATTENUATION, light.constantAttenuation);
+                glLightf(lightId, GL_LINEAR_ATTENUATION, light.linearAttenuation);
+                glLightf(lightId, GL_QUADRATIC_ATTENUATION, light.quadraticAttenuation);
+
+                if (light.type == LightType::Spot) {
+                    glLightfv(lightId, GL_SPOT_DIRECTION, glm::value_ptr(light.spotDirection));
+                    glLightf(lightId, GL_SPOT_CUTOFF, light.spotCutoff);
+                    glLightf(lightId, GL_SPOT_EXPONENT, light.spotExponent);
+                } else {
+                    glLightf(lightId, GL_SPOT_CUTOFF, 180.0f);
+                }
+            }
+        }
+    }
+    for (size_t i = std::min<size_t>(lights.size(),8); i < 8; ++i) {
+        glDisable(static_cast<GLenum>(GL_LIGHT0 + i));
+    }
+}
+
+
 
 void Renderer::SetViewport(int width, int height) const {
     if (!initialized || width <= 0 || height <= 0) {

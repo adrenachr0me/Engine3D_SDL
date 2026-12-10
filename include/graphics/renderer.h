@@ -2,15 +2,26 @@
 #define ENGINE3D_SDL_RENDERER_H
 
 #include <glm/glm.hpp>
+
+#include "material.h"
+#include "light.h"
+#include <vector>
 #include "graphics/color.h"
 class Mesh;
+enum class ShadingMode {
+    Flat,
+    Smooth
+};
 class Renderer {
 public:
     Renderer() = default;
 
     bool Init();
     void Shutdown();
-
+    void SetLightningEnabled(bool enabled) const;
+    void SetShadingMode(ShadingMode mode);
+    void SetMaterial(const Material& mat);
+    void ApplyLights(const std::vector<Light>& lights);
     void SetClearColor(const Color& color) const;
     void Clear() const;
     void SetViewport(int width, int height) const;
