@@ -33,10 +33,11 @@ void Renderer::Clear() const {
     }
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
-void Renderer::SetLightningEnabled(bool enabled) const {
+void Renderer::SetLightingEnabled(bool enabled) {
     if (!initialized) {
         return;
     }
+    lightingEnabled = enabled;
     if (enabled) {
         glEnable(GL_LIGHTING);
         glEnable(GL_NORMALIZE);
@@ -44,11 +45,14 @@ void Renderer::SetLightningEnabled(bool enabled) const {
     else {
         glDisable(GL_LIGHTING);
     }
+
 }
+
 void Renderer::SetShadingMode(ShadingMode mode) {
     if (!initialized) {
         return;
     }
+    shadingMode = mode;
     glShadeModel(mode == ShadingMode::Flat ? GL_FLAT : GL_SMOOTH);
 }
 void Renderer::SetMaterial(const Material &mat) {
@@ -169,7 +173,12 @@ void Renderer::Draw (const Mesh& mesh) const{
     }
 }
 void Renderer::SetViewMatrix(const glm::mat4& view){
+    if (!initialized) {
+        return;
+    }
     viewMatrix = view;
+    glMatrixMode(GL_MODELVIEW);
+    glLoadMatrixf(glm::value_ptr(viewMatrix));
 }
 
 void Renderer::SetModelMatrix(const glm::mat4& model) const{
@@ -178,5 +187,6 @@ void Renderer::SetModelMatrix(const glm::mat4& model) const{
     }
     glm::mat4 modelView = viewMatrix * model;
     glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
     glLoadMatrixf(glm::value_ptr(modelView));
 }

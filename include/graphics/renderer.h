@@ -18,7 +18,7 @@ public:
 
     bool Init();
     void Shutdown();
-    void SetLightningEnabled(bool enabled) const;
+    void SetLightingEnabled(bool enabled);
     void SetShadingMode(ShadingMode mode);
     void SetMaterial(const Material& mat);
     void ApplyLights(const std::vector<Light>& lights);
@@ -29,9 +29,17 @@ public:
     void Draw (const Mesh&) const;
     void SetModelMatrix(const glm::mat4& model) const;
     void SetViewMatrix(const glm::mat4& view) ;
+    bool IsLightingEnabled() const { return lightingEnabled; }
+    void ToggleLighting() { SetLightingEnabled(!lightingEnabled); }
+    ShadingMode GetShadingMode() const { return shadingMode; }
+    void ToggleShadingMode() {
+        SetShadingMode(shadingMode == ShadingMode::Smooth ? ShadingMode::Flat : ShadingMode::Smooth);
+    }
 private:
     bool initialized = false;
     glm::mat4 viewMatrix{1.0};
+    bool lightingEnabled = false;
+    ShadingMode shadingMode = ShadingMode::Smooth;
 };
 
 #endif // ENGINE3D_SDL_RENDERER_H

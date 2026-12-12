@@ -63,7 +63,7 @@ public:
     explicit MeshObject(const Mesh* meshPtr) : mesh(meshPtr) {}
 
     void SetMesh(const Mesh* meshPtr) { mesh = meshPtr; }
-
+    void SetMaterial(const Material& material) { mat = material; }
     void Draw(Renderer& renderer) override {
         if (!mesh) return;
         renderer.SetModelMatrix(GetModelMatrix());

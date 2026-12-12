@@ -63,7 +63,7 @@ bool Engine::Init(const EngineConfig& cfg) {
     else {
         SDL_GL_SetSwapInterval(0);
     }
-    renderer.SetLightningEnabled(true);
+    renderer.SetLightingEnabled(true);
     timer.SetTargetFPS(config.targetFPS);
     SetClearColor(config.clearColor);
     UpdateViewportAndProjection();
@@ -142,15 +142,24 @@ void Engine::Run() {
     flashlight.spotCutoff = 25.0f;
     Light& sun = scene.AddLight();
     sun.type = LightType::Directional;
-    sun.position = glm::vec3{0.0f, 20.0f, 0.0f};
+    sun.position = glm::vec3{0.5f, 1.0f, 0.4f};
+    sun.specular = glm::vec4{0.0f, 0.0f, 0.0f, 1.0f};
+    flashlight.enabled = false;
+    glm::vec3 sphereColor = {0.3f, 0.5f, 0.9f};
+    Mesh sphereMesh = Primitives::CreateSphere(1.5f, 48, 72, sphereColor);
     Mesh cubeMesh = Primitives::CreateCube(1.0f);
     Mesh floorMesh = Primitives::CreateCube(1.0f);
     Mesh triangle = Primitives::CreateTriangle(3.0f);
     auto* player = scene.EmplaceObject<Player>(input, observer, glm::vec3{0.0f, 0.0f, 4.0f});
-
+    auto* sphere = scene.EmplaceObject<AnimatedMeshObject>(&sphereMesh, glm::vec3 {60.0f, 155.0f, 0.0f});
+    sphere->SetPosition({6.0f, 1.0f, -2.0f});
     auto* floor = scene.EmplaceObject<MeshObject>(&floorMesh);
     floor->SetPosition({0.0f, -1.5f, 0.0f});
     floor->SetScale({200.0f, 0.2f, 200.0f});
+    Material matteFloor;
+    matteFloor.specular = {0.0f, 0.0f, 0.0f, 1.0f};
+    matteFloor.shininess = 1;
+    floor->SetMaterial(matteFloor);
 
     auto* centerCube = scene.EmplaceObject<AnimatedMeshObject>(&cubeMesh, glm::vec3{0.0f, 60.0f, 0.0f});
     centerCube->SetPosition({0.0f, 0.0f, -3.0f});
@@ -169,6 +178,12 @@ void Engine::Run() {
         }
         if (input.IsKeyPressed(SDL_SCANCODE_F11)) {
             SetFullscreen(!config.fullscreen);
+        }
+        if (input.IsKeyPressed(SDL_SCANCODE_F1)) {
+            renderer.ToggleLighting();
+        }
+        if (input.IsKeyPressed(SDL_SCANCODE_F2)) {
+            renderer.ToggleShadingMode();
         }
         if (input.IsKeyPressed(SDL_SCANCODE_P)) {
             ToggleProjection();

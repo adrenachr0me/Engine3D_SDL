@@ -14,5 +14,6 @@ namespace Primitives {
     Mesh CreateTriangle(float size = 1.0f);
     Mesh CreateQuad(float w = 1.0f, float h = 1.0f);
     Mesh CreateCube(float size = 1.0f);
+    Mesh CreateSphere(float radius, int slices, int stacks, glm::vec3& color);
 }
 #endif //ENGINE3D_SDL__PRIMITIVE_H
