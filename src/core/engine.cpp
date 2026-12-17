@@ -142,24 +142,29 @@ void Engine::Run() {
     sphereTex.LoadFromFile("../assets/floral_jacquard_diff_1k.jpg", true, true);
     Light& flashlight = scene.AddLight();
     flashlight.type = LightType::Spot;
-    flashlight.spotCutoff = 25.0f;
+    flashlight.spotCutoff = 15.0f;
     Light& sun = scene.AddLight();
     sun.type = LightType::Directional;
     sun.position = glm::vec3{0.5f, 1.0f, 0.4f};
     sun.specular = glm::vec4{0.0f, 0.0f, 0.0f, 1.0f};
     flashlight.enabled = false;
+    sun.diffuse = {0.15f, 0.15f, 0.2f, 1.0f};
     floorTex.LoadFromFile("../assets/asphalt_snow_diff_1k.jpg", true, true);
     Mesh sphereMesh = Primitives::CreateSphere(1.5f, 48, 72, {0.3f, 0.5f, 0.9f});
     Mesh cubeMesh = Primitives::CreateCube(1.0f);
-    Mesh floorMesh = Primitives::CreateCube(1.0f, 50.0f);
+    Mesh floorMesh = Primitives::CreateGrid(200.0f, 200.0f, 100, 100, 50.0f, 50.0f);
     floorMesh.SetColors({});
     Mesh triangle = Primitives::CreateTriangle(3.0f);
+    Mesh RwallMesh = Primitives::CreateGrid(20.0f, 7.0f, 40, 8, 5.0f, 1.0f);
     auto* player = scene.EmplaceObject<Player>(input, observer, glm::vec3{0.0f, 0.0f, 4.0f});
     auto* sphere = scene.EmplaceObject<AnimatedMeshObject>(&sphereMesh, glm::vec3 {60.0f, 155.0f, 0.0f}, &sphereTex);
     sphere->SetPosition({6.0f, 1.0f, -2.0f});
     auto* floor = scene.EmplaceObject<TexturedMeshObject>(&floorMesh, &floorTex);
+    auto* rWall = scene.EmplaceObject<TexturedMeshObject>(&RwallMesh, &floorTex);
     floor->SetPosition({0.0f, -1.5f, 0.0f});
-    floor->SetScale({200.0f, 0.2f, 200.0f});
+    floor->SetRotation({-90.0f, 0.0f, 0.0f});
+    rWall->SetPosition({8.0f, 2.0f, 0.0f});
+    rWall->SetRotation({0.0f, -90.0f,0.0f});
     Material matteFloor;
     matteFloor.specular = {0.0f, 0.0f, 0.0f, 1.0f};
     matteFloor.shininess = 1;
@@ -193,9 +198,12 @@ void Engine::Run() {
         if (input.IsKeyPressed(SDL_SCANCODE_P)) {
             ToggleProjection();
         }
+        if (input.IsKeyPressed(SDL_SCANCODE_F)) {
+            flashlight.enabled = !flashlight.enabled;
+        }
         float dt = static_cast<float>(timer.GetDT());
         scene.Update(dt);
-        float floorTop = floor->GetPosition().y + floor->GetScale().y * 0.5f;
+        float floorTop = floor->GetPosition().y;
         if (player->GetPosition().y < floorTop) {
             glm::vec3 defPos = player->GetPosition();
             defPos.y = floorTop;

@@ -163,4 +163,46 @@ namespace Primitives {
         }
         return Create(PrimitiveType::Triangles, std::move(positions), std::move(colors), std::move(normals), std::move(indices), std::move(texCoords));
     }
+    Mesh CreateGrid(float width, float height, int segX, int segY, float uvScaleX, float uvScaleY) {
+        if (width <= 0.0f || height <= 0.0f || segX < 1 || segY < 1) {
+            return {};
+        }
+        if (static_cast<size_t>(segX + 1) * static_cast<size_t>(segY + 1) > 65535) {
+            return {};
+        }
+        std::vector<glm::vec3> positions;
+        std::vector<glm::vec3> normals;
+        std::vector<glm::vec2> texCoords;
+        std::vector<uint16_t> indices;
+        std::vector<glm::vec3> colors = {};
+        float tx, ty, x, y;
+        for (int i = 0; i <= segY; i++) {
+            for (int j = 0; j <= segX; j++) {
+                tx = (float) j / segX;
+                ty = (float) i / segY;
+                x = -width * 0.5f + tx * width;
+                y = -height * 0.5f + ty * height;
+                positions.push_back({x,y,0.0f});
+                normals.push_back({0.0f,0.0f,1.0f});
+                texCoords.push_back({tx * uvScaleX, ty * uvScaleY});
+            }
+        }
+        uint16_t  k1, k2;
+        int stride = segX + 1;
+        for (int i = 0; i < segY; i++) {
+            for (int j = 0; j < segX; j++) {
+                k1 = i * stride + j;
+                k2 = (i+1) * stride + j;
+                indices.push_back(k1);
+                indices.push_back(static_cast<uint16_t>(k1 + 1));
+                indices.push_back(static_cast<uint16_t>(k2 + 1));
+
+                indices.push_back(k1);
+                indices.push_back(static_cast<uint16_t>(k2 + 1));
+                indices.push_back(static_cast<uint16_t>(k2));
+            }
+        }
+        return Create(PrimitiveType::Triangles, std::move(positions), std::move(colors), std::move(normals), std::move(indices), std::move(texCoords));
+    }
+
 }
