@@ -1,7 +1,6 @@
-#include "../include/graphics/observer.h"
+#include "graphics/observer.h"
 #include <cmath>
-
-#include "glm/ext/matrix_transform.hpp"
+#include <glm/gtc/matrix_transform.hpp>
 
 void Observer::SetPosition(const glm::vec3& pos) {
     this->position = pos;
@@ -13,6 +12,7 @@ Observer::Observer(const glm::vec3 &startPos, float startYaw, float startPitch) 
     UpdateVectors();
 }
 void Observer::UpdateVectors() {
+    pitch = glm::clamp(pitch, -89.0f, 89.0f);
     glm::vec3 newFront;
     newFront.x = std::cos(glm::radians(yaw)) * std::cos(glm::radians(pitch));
     newFront.y = std::sin(glm::radians(pitch));

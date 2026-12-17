@@ -1,12 +1,13 @@
 #include "graphics/primitive.h"
+#include <numbers>
 #include <utility>
-#
 namespace Primitives {
     Mesh Create(PrimitiveType type,
                 std::vector<glm::vec3> positions,
                 std::vector<glm::vec3> colors,
                 std::vector<glm::vec3> normals,
-                std::vector<uint16_t> indices) {
+                std::vector<uint16_t> indices,
+                std::vector<glm::vec2> texCoords) {
         Mesh mesh;
         mesh.SetType(type);
         mesh.SetPositions(std::move(positions));
@@ -18,6 +19,9 @@ namespace Primitives {
         }
         if (!indices.empty()) {
             mesh.SetIndices(std::move(indices));
+        }
+        if (!texCoords.empty()) {
+            mesh.SetTexCoords(std::move(texCoords));
         }
         return mesh;
     }
@@ -56,14 +60,21 @@ namespace Primitives {
             { 0.0f, 0.0f, 1.0f },
             { 0.0f, 0.0f, 0.0f }
         };
-        return Create(PrimitiveType::Quads, std::move(positions), std::move(colors), std::move(normals));
+        std::vector<glm::vec2> texCoords = {
+            {0.0f, 0.0f},
+            {1.0f, 0.0f},
+            {1.0f, 1.0f},
+            {0.0f, 1.0f}
+        };
+        return Create(PrimitiveType::Quads, std::move(positions), std::move(colors), std::move(normals), {}, std::move(texCoords));
     }
-    Mesh CreateCube(float size) {
+    Mesh CreateCube(float size, float uvScale) {
         float h = size * 0.5f;
         std::vector<glm::vec3> positions;
         std::vector<glm::vec3> normals;
         std::vector<glm::vec3> colors;
         std::vector<uint16_t> indices;
+        std::vector<glm::vec2> texCoords;
         auto addFace = [&](const glm::vec3& p0,
                        const glm::vec3& p1,
                        const glm::vec3& p2,
@@ -89,6 +100,11 @@ namespace Primitives {
             indices.push_back(base);
             indices.push_back(static_cast<uint16_t>(base+2));
             indices.push_back(static_cast<uint16_t>(base+3));
+            texCoords.push_back({0.0f, 0.0f});
+            texCoords.push_back({uvScale, 0.0f});
+            texCoords.push_back({uvScale, uvScale});
+            texCoords.push_back({0.0f, uvScale});
+
         };
         addFace({-h,-h, h}, { h,-h, h}, { h, h, h}, {-h, h, h}, {0.9f, 0.3f, 0.3f});
         addFace({ h,-h,-h}, {-h,-h,-h}, {-h, h,-h}, { h, h,-h}, {0.3f, 0.8f, 0.4f});
@@ -97,14 +113,21 @@ namespace Primitives {
         addFace({ -h,h, h}, { h,h,h}, { h, h,-h}, { -h, h, -h}, {0.2f, 0.85f, 0.85f});
         addFace({-h, -h, -h}, {h, -h, -h}, {h, -h, h}, {-h, -h, h}, {0.85f, 0.35f, 0.85f});
 
-        return Create(PrimitiveType::Triangles, std::move(positions), std::move(colors), std::move(normals), std::move(indices));
+        return Create(PrimitiveType::Triangles, std::move(positions), std::move(colors), std::move(normals), std::move(indices), std::move(texCoords));
     }
-    Mesh CreateSphere(float radius, int slices, int stacks, glm::vec3& color) {
-        const float PI = 3.1415f;
+    Mesh CreateSphere(float radius, int slices, int stacks, const glm::vec3& color) {
+        if (radius <= 0.0f || slices < 3 || stacks < 2) {
+            return {};
+        }
+        if (static_cast<size_t>(stacks + 1) * static_cast<size_t>(slices + 1) > 65535) {
+            return {};
+        }
+        constexpr float PI = std::numbers::pi_v<float>;
         std::vector<glm::vec3> positions;
         std::vector<glm::vec3> normals;
         std::vector<glm::vec3> colors;
         std::vector<uint16_t> indices;
+        std::vector<glm::vec2> texCoords;
         for (int i = 0; i <= stacks; ++i) {
             float phi = -PI * 0.5f + (static_cast<float>(i) / static_cast<float>(stacks)) * PI;
             float y = radius * std::sin(phi);
@@ -114,11 +137,13 @@ namespace Primitives {
                 float theta = (static_cast<float>(j) / static_cast<float>(slices)) * 2.0f * PI;
                 float x = r * std::cos(theta);
                 float z = r * std::sin(theta);
-
+                float u = static_cast<float>(j) / static_cast<float>(slices);
+                float v = static_cast<float>(i) / static_cast<float>(stacks);
                 glm::vec3 pos{x, y, z};
                 positions.push_back(pos);
                 normals.push_back(glm::normalize(pos));
                 colors.push_back(color);
+                texCoords.push_back({u, v});
             }
         }
         int stride = slices + 1;
@@ -136,6 +161,6 @@ namespace Primitives {
                 indices.push_back(static_cast<uint16_t>(k2 + 1));
             }
         }
-        return Create(PrimitiveType::Triangles, std::move(positions), std::move(colors), std::move(normals), std::move(indices));
+        return Create(PrimitiveType::Triangles, std::move(positions), std::move(colors), std::move(normals), std::move(indices), std::move(texCoords));
     }
 }

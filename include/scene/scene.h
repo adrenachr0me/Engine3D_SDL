@@ -6,7 +6,8 @@
 #define ENGINE3D_SDL__SCENE_H
 #include <memory>
 #include <vector>
-#include "object_hierarchy.h"
+#include "scene/object_hierarchy.h"
+#include "graphics/light.h"
 class Scene {
 private:
     std::vector<std::unique_ptr<GameObject>> objects;
@@ -49,11 +50,15 @@ public:
         updatables.clear();
         drawables.clear();
         objects.clear();
+        lights.clear();
     }
     Light& AddLight(const Light& light = {}) {
+        if (lights.size() >= 8) {
+            return lights.back();
+        }
         return lights.emplace_back(light);
     }
-    std::vector<Light> GetLights() {
+    const std::vector<Light>& GetLights() const {
         return lights;
     }
 };

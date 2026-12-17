@@ -10,10 +10,11 @@ namespace Primitives {
     std::vector<glm::vec3> positions,
     std::vector<glm::vec3> colors = {},
     std::vector<glm::vec3> normals = {},
-    std::vector<uint16_t> indices = {});
+    std::vector<uint16_t> indices = {},
+    std::vector<glm::vec2> texCoords = {});
     Mesh CreateTriangle(float size = 1.0f);
     Mesh CreateQuad(float w = 1.0f, float h = 1.0f);
-    Mesh CreateCube(float size = 1.0f);
-    Mesh CreateSphere(float radius, int slices, int stacks, glm::vec3& color);
+    Mesh CreateCube(float size = 1.0f, float uvScale = 1.0f);
+    Mesh CreateSphere(float radius, int slices, int stacks, const glm::vec3& color);
 }
 #endif //ENGINE3D_SDL__PRIMITIVE_H

@@ -5,7 +5,6 @@
 #ifndef ENGINE3D_SDL__OBSERVER_H
 #define ENGINE3D_SDL__OBSERVER_H
 #include <glm/glm.hpp>
-#include <glm/glm.hpp>
 
 class Observer {
 private:

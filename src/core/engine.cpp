@@ -137,6 +137,9 @@ void Engine::Run() {
         return;
     }
     isRunning = true;
+    BitmapHandler floorTex;
+    BitmapHandler sphereTex;
+    sphereTex.LoadFromFile("../assets/floral_jacquard_diff_1k.jpg", true, true);
     Light& flashlight = scene.AddLight();
     flashlight.type = LightType::Spot;
     flashlight.spotCutoff = 25.0f;
@@ -145,15 +148,16 @@ void Engine::Run() {
     sun.position = glm::vec3{0.5f, 1.0f, 0.4f};
     sun.specular = glm::vec4{0.0f, 0.0f, 0.0f, 1.0f};
     flashlight.enabled = false;
-    glm::vec3 sphereColor = {0.3f, 0.5f, 0.9f};
-    Mesh sphereMesh = Primitives::CreateSphere(1.5f, 48, 72, sphereColor);
+    floorTex.LoadFromFile("../assets/asphalt_snow_diff_1k.jpg", true, true);
+    Mesh sphereMesh = Primitives::CreateSphere(1.5f, 48, 72, {0.3f, 0.5f, 0.9f});
     Mesh cubeMesh = Primitives::CreateCube(1.0f);
-    Mesh floorMesh = Primitives::CreateCube(1.0f);
+    Mesh floorMesh = Primitives::CreateCube(1.0f, 50.0f);
+    floorMesh.SetColors({});
     Mesh triangle = Primitives::CreateTriangle(3.0f);
     auto* player = scene.EmplaceObject<Player>(input, observer, glm::vec3{0.0f, 0.0f, 4.0f});
-    auto* sphere = scene.EmplaceObject<AnimatedMeshObject>(&sphereMesh, glm::vec3 {60.0f, 155.0f, 0.0f});
+    auto* sphere = scene.EmplaceObject<AnimatedMeshObject>(&sphereMesh, glm::vec3 {60.0f, 155.0f, 0.0f}, &sphereTex);
     sphere->SetPosition({6.0f, 1.0f, -2.0f});
-    auto* floor = scene.EmplaceObject<MeshObject>(&floorMesh);
+    auto* floor = scene.EmplaceObject<TexturedMeshObject>(&floorMesh, &floorTex);
     floor->SetPosition({0.0f, -1.5f, 0.0f});
     floor->SetScale({200.0f, 0.2f, 200.0f});
     Material matteFloor;
@@ -169,6 +173,7 @@ void Engine::Run() {
     leftCube->SetPosition({-2.5f, 0.5f, -5.0f});
     leftCube->SetScale({1.5f, 1.5f, 1.5f});
     SDL_SetWindowRelativeMouseMode(window, true);
+
     while (isRunning) {
         ProcessEvents();
         timer.Tick();
@@ -190,9 +195,10 @@ void Engine::Run() {
         }
         float dt = static_cast<float>(timer.GetDT());
         scene.Update(dt);
-        if (player->GetPosition().y <= floor->GetPosition().y) {
+        float floorTop = floor->GetPosition().y + floor->GetScale().y * 0.5f;
+        if (player->GetPosition().y < floorTop) {
             glm::vec3 defPos = player->GetPosition();
-            defPos.y = floor->GetPosition().y + 0.1f;
+            defPos.y = floorTop;
             player->SetPosition(defPos);
         }
         renderer.Clear();

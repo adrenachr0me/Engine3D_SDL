@@ -17,6 +17,10 @@ const std::vector<glm::vec3>& Mesh::GetColors() const {
 const std::vector<uint16_t>& Mesh::GetIndices() const {
     return indices;
 }
+const std::vector<glm::vec2>& Mesh::GetTexCoords() const{
+    return texCoords;
+}
+
 
 void Mesh::SetType(PrimitiveType typ) {
     type = typ;
@@ -34,6 +38,10 @@ void Mesh::SetColors(std::vector<glm::vec3> sugCol) {
 void Mesh::SetIndices(std::vector<uint16_t> sugInd) {
     indices = std::move(sugInd);
 }
+void Mesh::SetTexCoords(std::vector<glm::vec2> sugTex) {
+    texCoords = std::move(sugTex);
+}
+
 
 bool Mesh::isValid() const {
     if (positions.empty()) {
@@ -45,6 +53,7 @@ bool Mesh::isValid() const {
      if (HasColors() && colors.size() != positions.size()) {
         return false;
     }
+    if (HasTexCoords() && texCoords.size() != positions.size()) return false;
     return true;
 }
 bool Mesh::HasIndices() const {
@@ -61,6 +70,12 @@ bool Mesh::HasNormals() const {
 }
 bool Mesh::HasColors() const {
     if (!colors.empty()) {
+        return true;
+    }
+    return false;
+}
+bool Mesh::HasTexCoords() const {
+    if (!texCoords.empty()) {
         return true;
     }
     return false;

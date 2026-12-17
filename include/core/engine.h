@@ -44,7 +44,6 @@ private:
     Input input;
     Observer observer;
     Scene scene;
-    Player player{input, observer};
     Renderer renderer;
     void ProcessEvents();
     void UpdateViewportAndProjection();

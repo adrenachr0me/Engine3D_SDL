@@ -8,7 +8,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include "graphics/renderer.h"
 #include "graphics/mesh.h"
-
+#include "graphics/bitmap_handler.h"
 class GameObject {
 public:
     virtual ~GameObject() = default;
@@ -71,12 +71,26 @@ public:
         renderer.Draw(*mesh);
     }
 };
-class AnimatedMeshObject : public MeshObject, public UpdatableObject {
+class TexturedMeshObject : public MeshObject {
+private:
+    const BitmapHandler* texture = nullptr;
+public:
+explicit TexturedMeshObject(const Mesh* meshPtr, const BitmapHandler* texPtr = nullptr) : MeshObject(meshPtr), texture(texPtr) {}
+    void SetTexture(const BitmapHandler* tex) {
+        texture = tex;
+    }
+    void Draw(Renderer& renderer) override {
+        renderer.BindTexture(texture);
+        MeshObject::Draw(renderer);
+        renderer.BindTexture(nullptr);
+    }
+};
+class AnimatedMeshObject : public TexturedMeshObject, public UpdatableObject {
 private:
     glm::vec3 angularVelocity{0.0f};
 public:
-    explicit AnimatedMeshObject(const Mesh* meshPtr, const glm::vec3& velocity = {0.0f, 0.0f, 0.0f})
-    : MeshObject(meshPtr), angularVelocity(velocity) {}
+    explicit AnimatedMeshObject(const Mesh* meshPtr, const glm::vec3& velocity = {0.0f, 0.0f, 0.0f}, const BitmapHandler* texPtr = nullptr)
+    : TexturedMeshObject(meshPtr, texPtr), angularVelocity(velocity) {}
     void SetAngularVelocity(const glm::vec3& velocity) {
         angularVelocity = velocity;
     }

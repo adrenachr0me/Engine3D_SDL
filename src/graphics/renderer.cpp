@@ -3,7 +3,7 @@
 #include <SDL3/SDL.h>
 #include <glm/gtc/type_ptr.hpp>
 #include "graphics/mesh.h"
-
+#include "graphics/bitmap_handler.h"
 bool Renderer::Init() {
     if (!gladLoadGLLoader(reinterpret_cast<GLADloadproc>(SDL_GL_GetProcAddress))) {
         return false;
@@ -158,6 +158,10 @@ void Renderer::Draw (const Mesh& mesh) const{
         glColorPointer(3, GL_FLOAT, 0, mesh.GetColors().data());
     }
     else {glColor4f(1.0f, 1.0f, 1.0f, 1.0f);}
+    if (mesh.HasTexCoords()) {
+        glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+        glTexCoordPointer(2,GL_FLOAT, 0, mesh.GetTexCoords().data());
+    }
     if (mesh.HasIndices()) {
         glDrawElements(mode, static_cast<GLsizei>(mesh.GetIndices().size()), GL_UNSIGNED_SHORT, mesh.GetIndices().data());
     }
@@ -170,6 +174,9 @@ void Renderer::Draw (const Mesh& mesh) const{
     }
     if (mesh.HasColors()) {
         glDisableClientState(GL_COLOR_ARRAY);
+    }
+    if (mesh.HasTexCoords()) {
+        glDisableClientState(GL_TEXTURE_COORD_ARRAY);
     }
 }
 void Renderer::SetViewMatrix(const glm::mat4& view){
@@ -187,6 +194,17 @@ void Renderer::SetModelMatrix(const glm::mat4& model) const{
     }
     glm::mat4 modelView = viewMatrix * model;
     glMatrixMode(GL_MODELVIEW);
-    glLoadIdentity();
     glLoadMatrixf(glm::value_ptr(modelView));
+}
+void Renderer::BindTexture(const BitmapHandler* texture) const{
+    if (!initialized) return;
+    if (texture != nullptr && texture->IsValid()) {
+        glEnable(GL_TEXTURE_2D);
+        glBindTexture(GL_TEXTURE_2D, texture->GetId());
+
+    }
+    else {
+        glBindTexture(GL_TEXTURE_2D, 0);
+        glDisable(GL_TEXTURE_2D);
+    }
 }

@@ -12,6 +12,7 @@ enum class ShadingMode {
     Flat,
     Smooth
 };
+class BitmapHandler;
 class Renderer {
 public:
     Renderer() = default;
@@ -35,6 +36,7 @@ public:
     void ToggleShadingMode() {
         SetShadingMode(shadingMode == ShadingMode::Smooth ? ShadingMode::Flat : ShadingMode::Smooth);
     }
+    void BindTexture(const BitmapHandler* texture) const;
 private:
     bool initialized = false;
     glm::mat4 viewMatrix{1.0};

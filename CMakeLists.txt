@@ -52,12 +52,15 @@ add_executable(${PROJECT_NAME}
         include/graphics/light.h
         src/graphics/material.cpp
         include/graphics/material.h
+        src/graphics/bitmap_handler.cpp
+        include/graphics/bitmap_handler.h
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE
         ${CMAKE_SOURCE_DIR}/include
         ${CMAKE_SOURCE_DIR}/src
         ${CMAKE_SOURCE_DIR}/external/glad/include
+        ${CMAKE_SOURCE_DIR}/external/stb
 )
 
 find_package(OpenGL REQUIRED)
