@@ -137,18 +137,22 @@ void Engine::Run() {
         return;
     }
     isRunning = true;
+
     BitmapHandler floorTex;
     BitmapHandler sphereTex;
+    BitmapHandler houseTex;
+    houseTex.LoadFromFile("../assets/WoodHouse.jpg", false, true);
+    Mesh House = ObjLoader::Load("../assets/WoodHouse.obj");
     sphereTex.LoadFromFile("../assets/floral_jacquard_diff_1k.jpg", true, true);
     Light& flashlight = scene.AddLight();
     flashlight.type = LightType::Spot;
     flashlight.spotCutoff = 15.0f;
     Light& sun = scene.AddLight();
     sun.type = LightType::Directional;
-    sun.position = glm::vec3{0.5f, 1.0f, 0.4f};
+    sun.position = glm::vec3{-3.5f, 6.0f, 0.4f};
     sun.specular = glm::vec4{0.0f, 0.0f, 0.0f, 1.0f};
     flashlight.enabled = false;
-    sun.diffuse = {0.15f, 0.15f, 0.2f, 1.0f};
+    sun.diffuse = {0.65f, 0.25f, 0.3f, 1.0f};
     floorTex.LoadFromFile("../assets/asphalt_snow_diff_1k.jpg", true, true);
     Mesh sphereMesh = Primitives::CreateSphere(1.5f, 48, 72, {0.3f, 0.5f, 0.9f});
     Mesh cubeMesh = Primitives::CreateCube(1.0f);
@@ -161,10 +165,14 @@ void Engine::Run() {
     sphere->SetPosition({6.0f, 1.0f, -2.0f});
     auto* floor = scene.EmplaceObject<TexturedMeshObject>(&floorMesh, &floorTex);
     auto* rWall = scene.EmplaceObject<TexturedMeshObject>(&RwallMesh, &floorTex);
+    auto* house = scene.EmplaceObject<TexturedMeshObject>(&House, &houseTex);
+    house->SetPosition({10.0f, -1.5f, 12.0f});
+    house->SetScale({6.0f,6.0f,6.0f});
     floor->SetPosition({0.0f, -1.5f, 0.0f});
     floor->SetRotation({-90.0f, 0.0f, 0.0f});
     rWall->SetPosition({8.0f, 2.0f, 0.0f});
     rWall->SetRotation({0.0f, -90.0f,0.0f});
+
     Material matteFloor;
     matteFloor.specular = {0.0f, 0.0f, 0.0f, 1.0f};
     matteFloor.shininess = 1;
@@ -179,10 +187,12 @@ void Engine::Run() {
     leftCube->SetScale({1.5f, 1.5f, 1.5f});
     SDL_SetWindowRelativeMouseMode(window, true);
 
+    scene.AddCollider(FromCenterSize({8.0f, 2.0f, 0.0f}, {0.2f, 7.0f, 20.0f}));
+    scene.AddCollider(FromMesh(cubeMesh, leftCube->GetPosition(), leftCube->GetScale()));
+    player->SetColliders(&scene.GetColliders());
     while (isRunning) {
         ProcessEvents();
         timer.Tick();
-
         if (input.IsKeyPressed(SDL_SCANCODE_ESCAPE)) {
             isRunning = false;
         }

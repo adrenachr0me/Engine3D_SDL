@@ -6,9 +6,27 @@
 #include "scene/object_hierarchy.h"
 #include "graphics/observer.h"
 #include "system/input.h"
+#include "scene/collision.h"
 Player::Player(const Input &inputRef, Observer &observerRef, const glm::vec3 &startPos) : input(inputRef), observer(observerRef){
     position = startPos;
     observer.SetPosition(position+eyeOffset);
+}
+bool Player::CollidesWithAny() const {
+    if (!colliders) {
+        return false;
+    }
+    AABB playerBox{
+        {position.x - 0.3f, position.y, position.z - 0.3f},
+        {position.x + 0.3f, position.y + 1.8f, position.z + 0.3f},
+        true
+    };
+    for (const AABB& box : *colliders) {
+        if (box.enabled && Intersects(playerBox, box)) {
+            return true;
+        }
+    }
+    return false;
+
 }
 
 void Player::Update(float deltaTime) {
@@ -36,7 +54,19 @@ void Player::Update(float deltaTime) {
     if (input.IsKeyDown(SDL_SCANCODE_LCTRL)) moveDir -= up;
     if (input.IsKeyDown(SDL_SCANCODE_LSHIFT)) currentSpeed *= 1.5f;
     if (glm::length(moveDir) > 0.0f) {
-        Translate(glm::normalize(moveDir) * currentSpeed * deltaTime);
+        glm::vec3 delta = glm::normalize(moveDir) * currentSpeed * deltaTime;
+        position.x += delta.x;
+        if (CollidesWithAny()) {
+            position.x -= delta.x;
+        }
+        position.y += delta.y;
+        if (CollidesWithAny()) {
+            position.y -= delta.y;
+        }
+        position.z += delta.z;
+        if (CollidesWithAny()) {
+            position.z -= delta.z;
+        }
     }
     observer.SetPosition(position + eyeOffset);
 }

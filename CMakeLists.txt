@@ -54,6 +54,9 @@ add_executable(${PROJECT_NAME}
         include/graphics/material.h
         src/graphics/bitmap_handler.cpp
         include/graphics/bitmap_handler.h
+        src/graphics/obj_loader.cpp
+        include/graphics/obj_loader.h
+        include/scene/collision.h
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE

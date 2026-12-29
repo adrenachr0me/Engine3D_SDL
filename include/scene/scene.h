@@ -8,12 +8,14 @@
 #include <vector>
 #include "scene/object_hierarchy.h"
 #include "graphics/light.h"
+#include "collision.h"
 class Scene {
 private:
     std::vector<std::unique_ptr<GameObject>> objects;
     std::vector<UpdatableObject*> updatables;
     std::vector<DrawableObject*> drawables;
     std::vector<Light> lights;
+    std::vector<AABB> colliders;
 public:
     Scene() {
         lights.reserve(8);
@@ -51,6 +53,7 @@ public:
         drawables.clear();
         objects.clear();
         lights.clear();
+        colliders.clear();
     }
     Light& AddLight(const Light& light = {}) {
         if (lights.size() >= 8) {
@@ -61,5 +64,19 @@ public:
     const std::vector<Light>& GetLights() const {
         return lights;
     }
+    size_t AddCollider(const AABB& box) {
+        colliders.push_back(box);
+        return colliders.size() - 1;
+    }
+    const std::vector<AABB>& GetColliders() const {
+        return colliders;
+    }
+    void SetColliderEnabled(size_t id, bool enabled) {
+        if (id >= colliders.size()) {
+            return;
+        }
+        colliders[id].enabled = enabled;
+    }
+
 };
 #endif //ENGINE3D_SDL__SCENE_H
